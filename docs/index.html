@@ -305,6 +305,15 @@
     }
     @media(max-width:520px){.stage{height:360px}.screen{padding:24px 12px}}
 
+    /* Intro 3D/2D rendue dans Blender : WebM transparent posé sur le fond du viewer. */
+    .intro3d { position:relative; z-index:2; width:min(94%,640px); max-height:96%; display:flex; flex-direction:column; align-items:center; }
+    .intro3d video { display:block; width:100%; max-height:calc(clamp(340px,62vh,540px) - 96px); aspect-ratio:900/576; object-fit:contain; }
+    .intro3d .brand3d { margin-top:-6px; text-align:center; opacity:0; transform:translateY(10px); transition:opacity .5s ease-out, transform .5s ease-out; }
+    .intro3d.branded .brand3d { opacity:1; transform:none; }
+    .intro3d .brand3d strong { display:block; font-size:30px; font-weight:650; letter-spacing:-.045em; color:#fff2f3; line-height:1.1; }
+    .intro3d .brand3d span { display:block; margin-top:3px; font-size:10px; font-weight:600; letter-spacing:.45em; text-indent:.45em; color:#e3b4cd; }
+    @media (prefers-reduced-motion: reduce) { .intro3d .brand3d { transition:none; } }
+
   </style>
 </head>
 <body>
@@ -312,7 +321,12 @@
     <p class="eyebrow">Texture3D Studio · Animation Lab</p>
     <section class="stage" id="stage" aria-label="Prévisualisation de l’animation">
 
-      <div class="logo-demo" id="logoDemo" aria-label="Un cube surgit du sol, un crayon le gribouille de partout, un nuage de travaux l’enveloppe et un personnage en couleur apparaît">
+      <div class="intro3d" id="intro3d">
+        <video id="introVideo" src="intro.webm" muted playsinline preload="auto" aria-label="Un cube gris sort du sol, un crayon le recouvre de fumée, puis un personnage en couleur apparaît"></video>
+        <p class="brand3d" aria-hidden="true"><strong>Texture3D</strong><span>STUDIO</span></p>
+      </div>
+
+      <div class="logo-demo" id="logoDemo" hidden aria-label="Un cube surgit du sol, un crayon le gribouille de partout, un nuage de travaux l’enveloppe et un personnage en couleur apparaît">
         <svg class="intro-art" viewBox="0 0 720 460" role="img" aria-label="Animation illustrée de Texture3D Studio">
           <defs>
             <radialGradient id="floor"><stop stop-color="#a879a0" stop-opacity=".22"/><stop offset="1" stop-color="#a879a0" stop-opacity="0"/></radialGradient>
@@ -463,6 +477,27 @@
       demo.classList.add('playing');
     }
 
+    // Intro rendue dans Blender (WebM transparent). L'ancienne version SVG sert de secours.
+    const intro3d = document.getElementById('intro3d');
+    const introVideo = document.getElementById('introVideo');
+    const BRAND_AT = 6.0; // secondes : le personnage a pris sa pose
+    let use3d = true;
+
+    function restart3d() {
+      intro3d.classList.remove('branded');
+      introVideo.currentTime = 0;
+      introVideo.play().catch(() => { status.textContent = 'Clique sur « Relancer l’animation » pour lancer la lecture.'; });
+    }
+    introVideo.addEventListener('timeupdate', () => {
+      if (introVideo.currentTime >= BRAND_AT) intro3d.classList.add('branded');
+    });
+    introVideo.addEventListener('ended', () => intro3d.classList.add('branded'));
+    introVideo.addEventListener('error', () => {
+      use3d = false;
+      intro3d.hidden = true;
+      if (!importedFile) { demo.hidden = false; restartDemo(); }
+    }, { once: true });
+
     function releaseURL() {
       if (mediaURL) URL.revokeObjectURL(mediaURL);
       mediaURL = null;
@@ -497,6 +532,7 @@
 
     function replay() {
       if (importedFile) playImported();
+      else if (use3d) restart3d();
       else restartDemo();
     }
 
@@ -508,6 +544,8 @@
       }
       importedFile = file;
       demo.hidden = true;
+      intro3d.hidden = true;
+      introVideo.pause();
       status.textContent = 'Animation chargée : ' + file.name;
       playImported();
     }
@@ -532,7 +570,7 @@
       handleFile(event.dataTransfer?.files?.[0]);
     });
     window.addEventListener('pagehide', releaseURL);
-    restartDemo();
+    restart3d();
   </script>
 </body>
 </html>
