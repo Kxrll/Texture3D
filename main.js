@@ -102,9 +102,16 @@ function onSave(event,descriptor){
   if(capturingPNG||/png/i.test(descriptor?.as?._obj||''))return;
   if(autoEnabled&&linkedID!==null)queueUpdate();
 }
+// Menu commands have no panel: their failures must be shown in Photoshop itself.
+async function alertUser(message,commandName){
+  try{await core.executeAsModal(async()=>app.showAlert(message),{commandName});}catch(error){console.error(error);}
+}
 async function openViewer(){
   try{await request('/open',{documentName:app.documents.length?app.activeDocument.title:null});if(linkedID===null)link();else queueUpdate();}
-  catch(error){setStatus('Relance OUVRIR_VIEWER.vbs pour ouvrir la grande fenêtre.');console.error(error);}
+  catch(error){
+    setStatus('Relance OUVRIR_VIEWER.vbs pour ouvrir la grande fenêtre.');console.error(error);
+    await alertUser('Texture3D ne répond pas ('+error.message+').\nLance OUVRIR_VIEWER.vbs depuis le dossier Texture3D, puis réessaie.','Ouvrir Texture 3D');
+  }
 }
 let painterSending=false;
 async function sendToPainter(){
@@ -121,7 +128,7 @@ async function sendToPainter(){
     setStatus('Import de la peinture dans Painter…');
     const result=await(await request('/painter/return',{documentName,projectID:target.projectID,refreshRequest,texture})).json();
     setStatus(result.updated?'Texture actualisée dans Painter.':'Texture importée dans Painter.');
-  }catch(error){setStatus('Erreur : '+error.message);console.error(error);await core.executeAsModal(async()=>app.showAlert(error.message),{commandName:'Envoi vers Painter'});}
+  }catch(error){setStatus('Erreur : '+error.message);console.error(error);await alertUser(error.message,'Envoi vers Painter');}
   finally{painterSending=false;}
 }
 entrypoints.setup({commands:{texture3d:openViewer,sendToPainter},plugin:{create(){},destroy(){

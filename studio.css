@@ -85,7 +85,7 @@ html,body{background:var(--bg)}button{border:0;border-radius:999px;background:va
 #sidebar .backgrounds span{color:#513b36;font-size:12px;font-weight:650;line-height:1.4}
 #sidebar .backgrounds button{flex-shrink:0;width:25px;height:25px;min-height:25px}
 
-#sidebar .backgrounds button,#sidebar .backgrounds button[aria-pressed=true],#sidebar .backgrounds button:hover{border:0!important;box-shadow:none!important;outline:none}
+#sidebar .backgrounds button,#sidebar .backgrounds button:hover{border:0!important;box-shadow:none!important;outline:none}
 
 /* Warm sand palette: darker surfaces without changing the transfer hierarchy. */
 :root{--bg:#d4c1af;--panel:#e2d2c1;--surface:#cdb7a5;--line:#b89b87;--text:#382c29;--muted:#604c42}
@@ -109,5 +109,15 @@ html,body{background:var(--bg)}button{border:0;border-radius:999px;background:va
 #pan-view{background:#dfcdbb;color:#793f52}
 #footer,#connection,#sidebar #object-status,#uv-status{color:#5b4438}
 
-/* Keep the Blender transfer warm even while unavailable. */
-#sidebar #blender:disabled{background:#d6aea0!important;color:#73514a!important;border-color:#bd9283!important;box-shadow:none!important}
+/* Unavailable transfers look unavailable, and say why right under the button. */
+#sidebar .transfer-hint{margin:-4px 6px 2px;font-size:12px;line-height:1.5;color:#5b4438}
+#sidebar .transfer-hint[hidden]{display:none}
+
+/* Material choice and Photoshop status live in the transfer card. */
+#sidebar .export-section #texture-set-row{margin:0}
+#sidebar .export-section .connection-note{margin:2px 3px 0}
+#sidebar .export-section #bridge-status{font-size:12px;line-height:1.6;color:#5b4438}
+
+/* Background swatches: the selected one carries a ring, keyboard focus stays visible. */
+#sidebar .backgrounds button[aria-pressed=true]{box-shadow:0 0 0 2px #cbb19c,0 0 0 4px #83415b!important}
+#sidebar .backgrounds button:focus-visible{outline:3px solid #84425c;outline-offset:3px}

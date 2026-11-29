@@ -90,7 +90,7 @@ html,body{background:var(--bg)}button{border:0;border-radius:999px;background:va
 #sidebar .backgrounds span{color:#513b36;font-size:12px;font-weight:650;line-height:1.4}
 #sidebar .backgrounds button{flex-shrink:0;width:25px;height:25px;min-height:25px}
 
-#sidebar .backgrounds button,#sidebar .backgrounds button[aria-pressed=true],#sidebar .backgrounds button:hover{border:0!important;box-shadow:none!important;outline:none}
+#sidebar .backgrounds button,#sidebar .backgrounds button:hover{border:0!important;box-shadow:none!important;outline:none}
 
 /* Warm sand palette: darker surfaces without changing the transfer hierarchy. */
 :root{--bg:#d4c1af;--panel:#e2d2c1;--surface:#cdb7a5;--line:#b89b87;--text:#382c29;--muted:#604c42}
@@ -114,11 +114,21 @@ html,body{background:var(--bg)}button{border:0;border-radius:999px;background:va
 #pan-view{background:#dfcdbb;color:#793f52}
 #footer,#connection,#sidebar #object-status,#uv-status{color:#5b4438}
 
-/* Keep the Blender transfer warm even while unavailable. */
-#sidebar #blender:disabled{background:#d6aea0!important;color:#73514a!important;border-color:#bd9283!important;box-shadow:none!important}
+/* Unavailable transfers look unavailable, and say why right under the button. */
+#sidebar .transfer-hint{margin:-4px 6px 2px;font-size:12px;line-height:1.5;color:#5b4438}
+#sidebar .transfer-hint[hidden]{display:none}
+
+/* Material choice and Photoshop status live in the transfer card. */
+#sidebar .export-section #texture-set-row{margin:0}
+#sidebar .export-section .connection-note{margin:2px 3px 0}
+#sidebar .export-section #bridge-status{font-size:12px;line-height:1.6;color:#5b4438}
+
+/* Background swatches: the selected one carries a ring, keyboard focus stays visible. */
+#sidebar .backgrounds button[aria-pressed=true]{box-shadow:0 0 0 2px #cbb19c,0 0 0 4px #83415b!important}
+#sidebar .backgrounds button:focus-visible{outline:3px solid #84425c;outline-offset:3px}
 </style></head><body>
 <header id="topbar"><div class="brand"><span class="brand-mark">◇</span>Texture 3D<span class="tag">STUDIO</span></div><div class="divider"></div><span id="model-name">Cube.glb</span><span id="host-state">Connexion à Photoshop</span><button id="toggle" title="Afficher ou masquer les commandes" aria-label="Masquer les commandes">Panneau</button></header><aside id="sidebar">
-<section class="document-card"><div class="card-heading"><span class="document-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8zM14 2v6h6M8 13h8M8 17h5"/></svg></span><div><h2 class="section-title">Document actif</h2><span class="small-label">Depuis Photoshop</span></div></div><div id="document-name">Aucun document associé</div><label id="texture-set-row" hidden>Texture<select id="texture-set" aria-label="Matériau à peindre"></select></label><button id="associate" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-7 3-2 2a4 4 0 0 0 6 6l3-3m-3-9 2-2a4 4 0 0 1 6 6l-3 3"/></svg>Associer le document actif</button><p class="caption"></p><div class="connection-note"><div id="bridge-status" role="status">Connexion à Photoshop…</div></div></section>
-<section class="export-section action-card"><p class="caption" hidden></p><button id="blender" class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg>Envoyer dans Blender</button><button id="refresh-external" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/></svg>Actualiser la texture</button><div id="export-status" role="status"></div></section>
+<section class="document-card"><div class="card-heading"><span class="document-symbol"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16h16V8zM14 2v6h6M8 13h8M8 17h5"/></svg></span><div><h2 class="section-title">Document actif</h2><span class="small-label">Depuis Photoshop</span></div></div><div id="document-name">Aucun document associé</div><label id="texture-set-row" hidden>Matériau à peindre<select id="texture-set"></select></label><button id="associate" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 15l6-6m-7 3-2 2a4 4 0 0 0 6 6l3-3m-3-9 2-2a4 4 0 0 1 6 6l-3 3"/></svg>Associer le document actif</button><p class="caption"></p><div class="connection-note"><div id="bridge-status" role="status">Connexion à Photoshop…</div></div></section>
+<section class="export-section action-card"><p class="caption" hidden></p><button id="blender" class="primary" aria-describedby="blender-hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg>Envoyer dans Blender</button><p id="blender-hint" class="transfer-hint" hidden></p><button id="refresh-external" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 8a8 8 0 1 0 0 8M20 3v5h-5"/></svg>Actualiser la texture</button><div id="export-status" role="status"></div></section>
 <section class="sync-preference" hidden><label class="switch-row"><span>Suivre mes enregistrements<small>La vue se met à jour avec Ctrl + S</small></span><input id="auto-external" type="checkbox" checked disabled></label></section>
 <section class="appearance-section"><div class="backgrounds"><span>Ambiance de la vue</span><button data-bg="15101f" style="background:#15101f" aria-label="Fond sombre" aria-pressed="false" title="Sombre"></button><button data-bg="55545d" style="background:#55545d" aria-label="Fond gris" aria-pressed="false" title="Gris neutre"></button><button data-bg="bfa58e" style="background:#bfa58e" aria-label="Fond clair" aria-pressed="true" title="Beige"></button></div></section></aside><div id="viewport"></div><div id="toolbar"><button id="frame">Recentrer</button><button id="wireframe" aria-pressed="false" title="Afficher ou masquer les arêtes du modèle">Maillage</button><button id="fullscreen">Plein écran</button><button id="help" title="Aide à la navigation" aria-expanded="false">Aide</button></div><div id="gizmo" aria-label="Orientation 3D"><svg viewBox="0 0 112 112"><line id="axis-line-0" x1="56" y1="56" stroke="#ba5065" stroke-width="2"/><line id="axis-line-1" x1="56" y1="56" stroke="#6e9d50" stroke-width="2"/><line id="axis-line-2" x1="56" y1="56" stroke="#4b7eb9" stroke-width="2"/></svg></div><div id="hint" hidden>Glisser : tourner autour du modèle&#10;Clic droit + glisser : déplacer la vue&#10;Molette : zoom progressif&#10;Double-clic : recentrer&#10;Axes X / Y / Z : choisir une vue&#10;Échap : quitter le plein écran</div><div id="error"></div><footer id="footer"><span id="connection">Connexion à Photoshop…</span></footer><script src="viewer.js"></script></body></html>

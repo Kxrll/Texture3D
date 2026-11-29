@@ -294,6 +294,10 @@ try {
     const utilities=document.createElement('div');utilities.className='transfer-utilities';
     utilities.append(document.getElementById('refresh-external'),recover);
     transferSection.append(utilities,painterConnection,document.getElementById('export-status'));
+    // The document card stays hidden, but the material choice and the Photoshop status must stay visible.
+    transferTitle.after(document.getElementById('texture-set-row'));
+    painterConnection.before(document.querySelector('.connection-note'));
+    const blenderHint=document.getElementById('blender-hint');document.getElementById('blender').after(blenderHint);
     recover.onclick=async()=>{
       recover.disabled=true;const status=document.getElementById('export-status');status.textContent='Choisis ton fichier .spp…';
       try{
@@ -378,6 +382,8 @@ try {
         painterConnection.textContent=info.painterTransfer?.error|| (info.painterTransfer?.busy?'Painter · transfert en cours':info.painterOnline?'Painter connecté'+(info.painterTransfer?.lastSuccess?' · dernier transfert il y a '+Math.max(0,Math.floor((Date.now()-info.painterTransfer.lastSuccess)/1000))+' s':''):'Painter déconnecté · ouvre Painter et son plugin Texture3D');
         if(info.instanceID&&info.instanceID!==serverInstance){serverInstance=info.instanceID;revision=-1;lastModelVersion=-1;lastTextureVersion=-1;}
         if(!exporting)document.getElementById('blender').disabled=!info.blenderOnline;
+        blenderHint.hidden=!!info.blenderOnline;
+        blenderHint.textContent=painterMode?'Painter n’est pas connecté : ouvre ton projet dans Painter avec le plugin Texture3D.':'Blender n’est pas connecté : ouvre ta scène, puis clique sur Reprendre la peinture dans l’onglet Texture3D.';
         document.getElementById('host-state').textContent=info.online?'Photoshop connecté':'Photoshop déconnecté';
         document.getElementById('host-state').classList.toggle('online',info.online);
         commandButtons.forEach(button=>button.disabled=!info.online);
@@ -390,8 +396,9 @@ try {
           painterSyncStatus.textContent=info.sync?.error|| (info.sync?.busy?'Transfert dans Painter…':info.sync?.lastSync?'Dernier envoi · il y a '+Math.max(0,Math.floor((Date.now()-info.sync.lastSync)/1000))+' s':info.sync?.enabled?'Activée pour cette liaison · prochaine sauvegarde':'Mode manuel · aucun calque créé.');
         }
 
-        document.getElementById('bridge-status').textContent=info.online?((/^(À jour|Texture à jour)/.test(info.status)?'Synchronisation active · Ctrl + S':info.status)+(info.blenderOnline?'':' · Blender déconnecté : ouvre la scène et reprends la peinture.')):'Photoshop déconnecté. Rouvre Photoshop ou utilise Reprendre la peinture dans Blender.';
-        if(painterMode)document.getElementById('bridge-status').textContent=info.online?(info.status+(info.painterOnline?'':' · Painter déconnecté : reprends le matériau.')):'Photoshop déconnecté. Ouvre le plugin Texture3D dans Photoshop.';
+        // A missing Blender or Painter is explained under the send button (#blender-hint).
+        document.getElementById('bridge-status').textContent=info.online?((/^(À jour|Texture à jour)/.test(info.status)?'Synchronisation active · Ctrl + S':info.status)):'Photoshop déconnecté. Rouvre Photoshop ou utilise Reprendre la peinture dans Blender.';
+        if(painterMode)document.getElementById('bridge-status').textContent=info.online?(info.status):'Photoshop déconnecté. Ouvre le plugin Texture3D dans Photoshop.';
         const response=await fetch('/state?after='+revision,{headers:{'X-Texture3D-Key':externalToken},cache:'no-store'});
         if(response.status===200){
           const state=await response.json();
@@ -407,8 +414,15 @@ try {
           revision=state.revision;
           viewerConnected=true;if(lastTextureUpdate)updateAge();else connection.textContent='En attente de la texture Photoshop…';
         }else if(response.status!==204)throw Error('Connexion refusée');
-        viewerConnected=true;
-      }catch(e){viewerConnected=false;connection.textContent='Déconnecté — relance OUVRIR_VIEWER.vbs';}
+        // After a reconnection without new texture (204), the footer must leave the disconnected message.
+        viewerConnected=true;if(lastTextureUpdate)updateAge();else connection.textContent='En attente de la texture Photoshop…';
+      }catch(e){
+        viewerConnected=false;connection.textContent='Déconnecté — relance OUVRIR_VIEWER.vbs';
+        // Every status on screen must agree when the local service stops answering.
+        const hostState=document.getElementById('host-state');hostState.textContent='Texture3D déconnecté';hostState.classList.remove('online');
+        document.getElementById('bridge-status').textContent='Le service Texture3D ne répond plus. Relance OUVRIR_VIEWER.vbs.';
+        painterConnection.textContent='';blenderHint.hidden=true;
+      }
       setTimeout(poll,500);
     }
     poll();
